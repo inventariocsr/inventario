@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Inventario homeopático</title>
+<script src="https://cdn.jsdelivr.net/npm/html5-qrcode@2.3.8/html5-qrcode.min.js"></script>
+<style>
+  body { font-family: system-ui, sans-serif; margin: 0; padding: 16px; background: #f4f6f4; color: #1d2b22; }
+  h1 { font-size: 1.3rem; margin: 0 0 12px; }
+  #lector { width: 100%; max-width: 480px; margin: 0 auto; border-radius: 12px; overflow: hidden; background: #000; }
+  #resultado { max-width: 480px; margin: 16px auto; padding: 16px; background: #fff; border-radius: 12px; border: 1px solid #cdd8cf; }
+  #resultado .etiqueta { font-size: .8rem; color: #5a6b5f; }
+  #codigo { font-size: 1.2rem; font-weight: 600; word-break: break-all; margin-top: 4px; }
+  #estado { text-align: center; font-size: .9rem; color: #5a6b5f; margin-top: 8px; }
+  button { display: block; margin: 12px auto; padding: 12px 20px; font-size: 1rem; border: 0; border-radius: 10px; background: #2d6a4f; color: #fff; }
+</style>
+</head>
+<body>
+<h1>Inventario homeopático</h1>
+<div id="lector"></div>
+<div id="estado">Iniciando cámara…</div>
+<div id="resultado">
+  <div class="etiqueta">Último QR leído</div>
+  <div id="codigo">—</div>
+</div>
+<button id="reiniciar" style="display:none">Reiniciar cámara</button>
+
+<script>
+let ultimo = "", ultimoTiempo = 0;
+const estado = document.getElementById("estado");
+const codigo = document.getElementById("codigo");
+const btn = document.getElementById("reiniciar");
+const lector = new Html5Qrcode("lector");
+
+function alLeer(texto) {
+  const ahora = Date.now();
+  if (texto === ultimo && ahora - ultimoTiempo < 2500) return; // evita lecturas repetidas
+  ultimo = texto; ultimoTiempo = ahora;
+  codigo.textContent = texto;
+  if (navigator.vibrate) navigator.vibrate(120);
+}
+
+function iniciar() {
+  btn.style.display = "none";
+  lector.start(
+    { facingMode: "environment" },
+    { fps: 10, qrbox: { width: 250, height: 250 } },
+    alLeer,
+    () => {}
+  ).then(() => { estado.textContent = "Escaneando de forma continua…"; })
+   .catch(e => {
+     estado.textContent = "No se pudo abrir la cámara: " + e;
+     btn.style.display = "block";
+   });
+}
+btn.onclick = iniciar;
+iniciar();
+</script>
+</body>
+</html>
