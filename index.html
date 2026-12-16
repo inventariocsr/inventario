@@ -105,12 +105,8 @@
   async function llamar(datos) {
     const clave = obtenerClave();
 
-    const respuesta = await fetch(API_URL, {
-      method: "POST",
-      // text/plain evita la verificación previa (CORS) que Apps Script no admite
-      headers: { "Content-Type": "text/plain;charset=utf-8" },
-      body: JSON.stringify(Object.assign({ clave: clave }, datos))
-    });
+   const url = API_URL + "?d=" + encodeURIComponent(JSON.stringify(Object.assign({ clave: clave }, datos))) + "&t=" + Date.now();
+const respuesta = await fetch(url, { cache: "no-store" });
 
     const texto = await respuesta.text();
 let r;
