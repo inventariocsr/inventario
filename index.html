@@ -112,7 +112,10 @@
       body: JSON.stringify(Object.assign({ clave: clave }, datos))
     });
 
-    const r = await respuesta.json();
+    const texto = await respuesta.text();
+let r;
+try { r = JSON.parse(texto); }
+catch (e) { throw new Error("Google respondió (" + respuesta.status + "): " + texto.replace(/<[^>]*>/g, " ").replace(/\s+/g, " ").slice(0, 250)); }
 
     if (r.error) {
       if (/clave/i.test(r.mensaje)) olvidarClave();
